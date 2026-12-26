@@ -155,6 +155,14 @@
       z-index: 20;
     }
 
+    .hud-left-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
     .hud-score-box {
       display: flex;
       align-items: center;
@@ -170,6 +178,43 @@
       box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
       white-space: nowrap;
       transition: transform var(--dur-fast) var(--ease-spring);
+    }
+
+    .hud-hearts {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--ui-bg);
+      border: 2px solid rgba(255, 107, 122, 0.68);
+      border-radius: 10px;
+      padding: 5px 8px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+      transition: transform var(--dur-fast) var(--ease-spring);
+    }
+
+    .hud-hearts.hurt {
+      transform: scale(0.92);
+    }
+
+    .hud-heart {
+      width: 17px;
+      height: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--dur-ui) var(--ease-spring), opacity var(--dur-ui) var(--ease-out);
+    }
+
+    .hud-heart svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-heart.lost {
+      opacity: 0.28;
+      transform: scale(0.76);
     }
 
     .hud-score-box.pop {
@@ -258,8 +303,9 @@
       pointer-events: auto;
     }
 
-    /* “此刻没用的，就不出现”：非游玩阶段隐藏右上重开键，避免封面误触或结算页双按钮重复 */
-    #hud:not(.is-playing) #btnRestartHud {
+    /* “此刻没用的，就不出现”：非游玩阶段隐藏右上重开与主界面键，避免封面误触或结算页重复 */
+    #hud:not(.is-playing) #btnRestartHud,
+    #hud:not(.is-playing) #btnHomeHud {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -306,6 +352,7 @@
     }
 
     .hud-btn.confirming {
+      width: auto;
       background: rgba(220, 38, 38, 0.92);
       border-color: #FEF08A;
       color: #FFF;
@@ -700,11 +747,216 @@
       margin-top: 2px;
     }
 
-    .cover-cta-row .primary-btn {
+    .cover-name-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
       width: 100%;
+    }
+
+    .cover-name-input {
+      width: 100%;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 2.5px solid var(--card-border);
+      background: var(--card-sub);
+      color: var(--card-ink);
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    }
+
+    .cover-name-input::placeholder {
+      color: var(--card-muted);
+      opacity: 0.72;
+      font-weight: 600;
+    }
+
+    .cover-name-input:focus {
+      border-color: #D9381E;
+      box-shadow: 0 0 0 3px rgba(217, 56, 30, 0.22);
+    }
+
+    .cover-name-input.invalid {
+      border-color: #DC2626;
+      animation: inputShake 0.28s var(--ease-out);
+    }
+
+    @keyframes inputShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .cover-name-error {
+      font-size: 11px;
+      font-weight: 700;
+      color: #DC2626;
+      min-height: 0;
+      line-height: 1.2;
+    }
+
+    .cover-name-error.hidden {
+      display: none;
+    }
+
+    .cover-btn-pair {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .cover-cta-row .primary-btn {
+      flex: 1 1 auto;
+      width: auto;
       min-width: 0;
-      padding: 11px 18px;
-      font-size: 17px;
+      padding: 10px 14px;
+      font-size: 16px;
+    }
+
+    .cover-cta-row .secondary-btn {
+      flex: 0 0 auto;
+      padding: 10px 12px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    /* Game Over 与 排行榜弹窗样式 */
+    #gameOverOverlay { z-index: 48; }
+    #leaderboardOverlay { z-index: 52; }
+
+    .gameover-icon {
+      font-size: 38px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .gameover-stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .stat-pill {
+      background: var(--card-sub);
+      border: 2px solid var(--letter-divider);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--card-ink);
+    }
+
+    .stat-pill strong {
+      color: #E83B3B;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gameover-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lb-card {
+      width: min(94%, 520px);
+    }
+
+    .lb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed var(--letter-divider);
+    }
+
+    .lb-title {
+      font-size: clamp(19px, 3.2vw, 24px);
+      font-weight: 900;
+      color: #E83B3B;
+    }
+
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 52vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .lb-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--card-sub);
+      border: 1.5px solid var(--letter-divider);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--card-ink);
+    }
+
+    .lb-row.is-current {
+      border-color: #F59E0B;
+      background: rgba(255, 212, 59, 0.2);
+    }
+
+    .lb-rank {
+      text-align: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .lb-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 800;
+    }
+
+    .lb-time {
+      color: #D9381E;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .lb-time { color: #FBBF24; }
+    }
+
+    .lb-score {
+      color: var(--card-muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .lb-empty {
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--card-muted);
+    }
+
+    .lb-note {
+      font-size: 11px;
+      color: var(--card-muted);
+      margin-bottom: 12px;
     }
 
     .cover-mini-hint {
@@ -1098,8 +1350,12 @@
     .compact-stage .cover-stamp { width: 48px; height: 48px; }
     .compact-stage .cover-stamp strong { font-size: 13px; }
     .compact-stage .cover-stamp span { font-size: 8px; }
-    .compact-stage .cover-rubric { padding: 5px 8px; font-size: 11px; }
-    .compact-stage .cover-cta-row .primary-btn { padding: 8px 14px; font-size: 15px; }
+    .compact-stage .cover-rubric { display: none; }
+    .compact-stage .cover-name-input { padding: 5px 9px; }
+    .compact-stage .cover-cta-row .primary-btn { padding: 7px 12px; font-size: 15px; }
+    .compact-stage .cover-cta-row .secondary-btn { padding: 7px 10px; font-size: 13px; }
+    .compact-stage .hud-hearts { padding: 4px 6px; }
+    .compact-stage .hud-heart { width: 15px; height: 15px; }
     .compact-stage .victory-card { padding: 10px 14px; }
     .compact-stage .envelope-stage { min-height: 112px; margin: 4px auto 8px; }
     .compact-stage .envelope-btn { width: 148px; height: 94px; }
@@ -1112,13 +1368,16 @@
     .narrow-stage .hud-badges { order: 1; flex-basis: 100%; justify-content: center; gap: 3px; }
     .narrow-stage .badge-chip { padding-inline: 3px; }
     .narrow-stage .cover-rubric { display: none; }
+    .narrow-stage .hud-score-box { padding: 4px 8px; font-size: 12.5px; }
+    .narrow-stage .hud-hearts { padding: 4px 6px; }
+    .narrow-stage .hud-heart { width: 14px; height: 14px; }
     .portrait-stage .cover-body { grid-template-columns: 1fr; gap: 10px; }
     .portrait-stage .cover-info { align-items: center; text-align: center; }
     .portrait-stage .cover-info .game-title,
     .portrait-stage .cover-info .game-subtitle { text-align: center; }
 
     @media (prefers-reduced-motion: reduce) {
-      .rotate-icon, .envelope-btn::before { animation: none; }
+      .rotate-icon, .envelope-btn::before, .cover-name-input.invalid { animation: none; }
       .fold-wrap, .env-flap, .env-seal, .env-paper-peek, .badge-mark > span {
         transition-property: opacity;
         transition-duration: var(--dur-fast);
@@ -1149,12 +1408,16 @@
 
     <!-- 顶部 HUD -->
     <header id="hud">
-      <div class="hud-score-box" id="hudScoreBox">
-        <span>分数：</span><span class="hud-score-num" id="hudScoreNum">0</span><span> / 100</span>
+      <div class="hud-left-group">
+        <div class="hud-score-box" id="hudScoreBox">
+          <span>分数：</span><span class="hud-score-num" id="hudScoreNum">0</span><span> / 100</span>
+        </div>
+        <div class="hud-hearts" id="hudHearts" aria-label="剩余血量：3"></div>
       </div>
       <div class="hud-badges" id="hudBadges" aria-label="科目打卡进度"></div>
       <div class="hud-actions">
         <button class="hud-btn" id="btnMute" type="button" title="开关音效" aria-label="开关音效">🔊</button>
+        <button class="hud-btn" id="btnHomeHud" type="button" title="返回主界面" aria-label="返回主界面">🏠</button>
         <button class="hud-btn" id="btnRestartHud" type="button" title="重新开始" aria-label="重新开始">↻</button>
       </div>
     </header>
@@ -1179,7 +1442,7 @@
       <div class="cover-card">
         <div class="cover-exam-bar">
           <span>📝 大学期末通关卡带 · 满分 100 分</span>
-          <span class="cover-exam-bar-tag">课堂 3 分钟破冰 · 零挂科</span>
+          <span class="cover-exam-bar-tag">课堂 3 分钟挑战 · 3 点血量</span>
         </div>
         <div class="cover-body">
           <div class="cover-art-wrap">
@@ -1198,8 +1461,15 @@
               <div class="cover-rubric-row"><span>👑 最终 Boss：期末考试</span><strong>20 分</strong></div>
             </div>
             <div class="cover-cta-row">
-              <button class="primary-btn" id="btnStart" type="button">▶ 进入考场 · 开始游戏</button>
-              <div class="cover-mini-hint" id="uiCoverHint">跳起踩课本 · 顶箱拿神笔 · 掉坑/被撞不扣分</div>
+              <div class="cover-name-row">
+                <input class="cover-name-input" id="playerNameInput" type="text" maxlength="12" placeholder="请输入你的名字（用于排行榜）" autocomplete="nickname" enterkeyhint="go" aria-label="玩家名字" />
+                <div class="cover-name-error hidden" id="nameErrorTip" role="alert">请先输入你的名字再开始游戏哦！</div>
+              </div>
+              <div class="cover-btn-pair">
+                <button class="primary-btn" id="btnStart" type="button">▶ 开始游戏</button>
+                <button class="secondary-btn" id="btnOpenLeaderboard" type="button">🏆 排行榜</button>
+              </div>
+              <div class="cover-mini-hint" id="uiCoverHint">3点血量 · 掉坑即阵亡 · 踩扁课本拿满分</div>
             </div>
           </div>
         </div>
@@ -1261,8 +1531,40 @@
 
         <div class="victory-footer">
           <button class="secondary-btn hidden" id="btnCloseLetter" type="button">收起信纸</button>
-          <button class="primary-btn" id="btnReplay" type="button" style="min-width:140px;padding:10px 22px;font-size:16px;">↻ 再玩一次</button>
+          <button class="secondary-btn" id="btnVictoryLeaderboard" type="button">🏆 排行榜</button>
+          <button class="secondary-btn" id="btnVictoryHome" type="button">🏠 主界面</button>
+          <button class="primary-btn" id="btnReplay" type="button" style="min-width:130px;padding:10px 20px;font-size:16px;">↻ 再玩一次</button>
         </div>
+      </div>
+    </div>
+
+    <!-- 失败/掉坑重开弹窗 -->
+    <div class="overlay hidden" id="gameOverOverlay" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+      <div class="pixel-card">
+        <div class="gameover-icon" id="gameOverIcon" aria-hidden="true">💔</div>
+        <h2 class="game-title" id="gameOverTitle" style="font-size:clamp(22px,4vw,30px);">考试中断！</h2>
+        <p class="game-subtitle" id="gameOverSubtitle" style="margin-bottom:8px;">要重新开始挑战吗？</p>
+        <div class="gameover-stats">
+          <div class="stat-pill">当前得分：<strong id="gameOverScore">0 / 100</strong></div>
+          <div class="stat-pill">已坚持：<strong id="gameOverTime">0秒</strong></div>
+          <div class="stat-pill">击败科目：<strong id="gameOverSubjects">0 / 5</strong></div>
+        </div>
+        <div class="gameover-actions">
+          <button class="primary-btn" id="btnGameOverRestart" type="button" style="min-width:140px;padding:10px 22px;font-size:16px;">↻ 重新开始</button>
+          <button class="secondary-btn" id="btnGameOverHome" type="button">🏠 返回主界面</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 通关时间排行榜弹窗 -->
+    <div class="overlay hidden" id="leaderboardOverlay" role="dialog" aria-modal="true" aria-labelledby="lbModalTitle">
+      <div class="pixel-card lb-card">
+        <div class="lb-header">
+          <h2 class="lb-title" id="lbModalTitle">🏆 通关时间排行榜</h2>
+          <button class="secondary-btn" id="btnCloseLeaderboard" type="button" style="padding:6px 12px;font-size:13px;">关闭</button>
+        </div>
+        <div class="lb-list" id="lbList"></div>
+        <div class="lb-note">按最快通关用时排序（保存于当前设备浏览器，前 10 名）</div>
       </div>
     </div>
   </div>
@@ -1452,8 +1754,10 @@
           tone(320, 0.12, 'sawtooth', 0.065, 0, 160);
           tone(210, 0.14, 'triangle', 0.07, 0.09, 130);
         },
-        rescue() {
-          tone(340, 0.24, 'triangle', 0.075, 0, 740);
+        gameover() {
+          stopBgm();
+          const notes = [440, 392, 349, 294, 220];
+          notes.forEach((f, i) => tone(f, i === notes.length - 1 ? 0.34 : 0.13, 'sawtooth', 0.065, i * 0.11, i === notes.length - 1 ? 150 : null));
         },
         recover() {
           [880, 1046, 1319].forEach((f, i) => tone(f, 0.1, 'square', 0.065, i * 0.06));
@@ -1483,11 +1787,14 @@
     const ctx = canvas.getContext('2d');
     const hudEl = document.getElementById('hud');
     let restartConfirmTimer = null;
+    let homeConfirmTimer = null;
 
     const hudScoreBox = document.getElementById('hudScoreBox');
     const hudScoreNum = document.getElementById('hudScoreNum');
+    const hudHeartsEl = document.getElementById('hudHearts');
     const hudBadgesEl = document.getElementById('hudBadges');
     const btnMute = document.getElementById('btnMute');
+    const btnHomeHud = document.getElementById('btnHomeHud');
     const btnRestartHud = document.getElementById('btnRestartHud');
 
     const controlsEl = document.getElementById('controls');
@@ -1500,12 +1807,201 @@
     const startOverlay = document.getElementById('startOverlay');
     const portraitOverlay = document.getElementById('portraitOverlay');
     const victoryOverlay = document.getElementById('victoryOverlay');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
+    const leaderboardOverlay = document.getElementById('leaderboardOverlay');
+
+    const playerNameInput = document.getElementById('playerNameInput');
+    const nameErrorTip = document.getElementById('nameErrorTip');
+    const btnOpenLeaderboard = document.getElementById('btnOpenLeaderboard');
+    const btnCloseLeaderboard = document.getElementById('btnCloseLeaderboard');
+    const lbListEl = document.getElementById('lbList');
+
+    const gameOverIconEl = document.getElementById('gameOverIcon');
+    const gameOverTitleEl = document.getElementById('gameOverTitle');
+    const gameOverSubtitleEl = document.getElementById('gameOverSubtitle');
+    const gameOverScoreEl = document.getElementById('gameOverScore');
+    const gameOverTimeEl = document.getElementById('gameOverTime');
+    const gameOverSubjectsEl = document.getElementById('gameOverSubjects');
+    const btnGameOverRestart = document.getElementById('btnGameOverRestart');
+    const btnGameOverHome = document.getElementById('btnGameOverHome');
 
     const btnStart = document.getElementById('btnStart');
     const btnForceLandscape = document.getElementById('btnForceLandscape');
     const btnEnvelope = document.getElementById('btnEnvelope');
     const btnCloseLetter = document.getElementById('btnCloseLetter');
+    const btnVictoryLeaderboard = document.getElementById('btnVictoryLeaderboard');
+    const btnVictoryHome = document.getElementById('btnVictoryHome');
     const btnReplay = document.getElementById('btnReplay');
+
+    // =========================================================================
+    // 【玩家名字与本机通关时间排行榜持久化】
+    // =========================================================================
+    const NAME_STORAGE_KEY = 'mario_exam_player_name';
+    const LB_STORAGE_KEY = 'mario_exam_leaderboard_v1';
+    let currentPlayerName = '';
+    let lastRecordId = null;
+    let lbReturnFocusEl = null;
+
+    function loadSavedPlayerName() {
+      try { return (localStorage.getItem(NAME_STORAGE_KEY) || '').trim().slice(0, 12); }
+      catch (e) { return ''; }
+    }
+
+    function savePlayerName(name) {
+      currentPlayerName = name.trim().slice(0, 12);
+      try { localStorage.setItem(NAME_STORAGE_KEY, currentPlayerName); } catch (e) {}
+    }
+
+    function loadLeaderboard() {
+      try {
+        const raw = localStorage.getItem(LB_STORAGE_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(x => x && typeof x.timeSec === 'number' && typeof x.name === 'string') : [];
+      } catch (e) { return []; }
+    }
+
+    function saveLeaderboard(list) {
+      try { localStorage.setItem(LB_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function formatTimePrecise(sec) {
+      const clamped = Math.max(0.1, Number(sec) || 0.1);
+      const tenths = Math.round(clamped * 10);
+      const totalSec = Math.floor(tenths / 10);
+      const d = tenths % 10;
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m}分${s < 10 ? '0' : ''}${s}.${d}秒`;
+    }
+
+    function recordVictoryToLeaderboard(name, timeSec, score) {
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: name || '匿名同学',
+        timeSec: Math.round(Math.max(0.1, timeSec) * 10) / 10,
+        score: score
+      };
+      lastRecordId = entry.id;
+      const list = loadLeaderboard();
+      list.push(entry);
+      list.sort((a, b) => (a.timeSec - b.timeSec) || (b.score - a.score));
+      const top10 = list.slice(0, 10);
+      saveLeaderboard(top10);
+      const rankIdx = top10.findIndex(item => item.id === entry.id);
+      return rankIdx >= 0 ? rankIdx + 1 : null;
+    }
+
+    function renderLeaderboardList() {
+      const list = loadLeaderboard();
+      lbListEl.innerHTML = '';
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'lb-empty';
+        empty.textContent = '暂无通关记录，快来拿下第一个榜首吧！';
+        lbListEl.appendChild(empty);
+        return;
+      }
+      const medals = ['🥇', '🥈', '🥉'];
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'lb-row' + (item.id && item.id === lastRecordId ? ' is-current' : '');
+        const rank = document.createElement('span');
+        rank.className = 'lb-rank';
+        rank.textContent = medals[idx] || String(idx + 1);
+        const name = document.createElement('span');
+        name.className = 'lb-name';
+        name.textContent = item.name;
+        const time = document.createElement('span');
+        time.className = 'lb-time';
+        time.textContent = formatTimePrecise(item.timeSec);
+        const score = document.createElement('span');
+        score.className = 'lb-score';
+        score.textContent = `${item.score}分`;
+        row.append(rank, name, time, score);
+        lbListEl.appendChild(row);
+      });
+    }
+
+    function isLeaderboardOpen() {
+      return !leaderboardOverlay.classList.contains('hidden');
+    }
+
+    function openLeaderboard(openerEl) {
+      lbReturnFocusEl = openerEl || document.activeElement;
+      renderLeaderboardList();
+      leaderboardOverlay.classList.remove('hidden');
+      syncOverlayFocus();
+      if (!leaderboardOverlay.inert) btnCloseLeaderboard.focus({ preventScroll: true });
+    }
+
+    function closeLeaderboard() {
+      leaderboardOverlay.classList.add('hidden');
+      syncOverlayFocus();
+      if (lbReturnFocusEl && typeof lbReturnFocusEl.focus === 'function') {
+        lbReturnFocusEl.focus({ preventScroll: true });
+      }
+      lbReturnFocusEl = null;
+    }
+
+    function requirePlayerName() {
+      const val = (playerNameInput.value || '').trim().slice(0, 12);
+      if (!val) {
+        nameErrorTip.classList.remove('hidden');
+        playerNameInput.classList.remove('invalid');
+        void playerNameInput.offsetWidth;
+        playerNameInput.classList.add('invalid');
+        playerNameInput.focus({ preventScroll: true });
+        return null;
+      }
+      nameErrorTip.classList.add('hidden');
+      playerNameInput.classList.remove('invalid');
+      savePlayerName(val);
+      return val;
+    }
+
+    playerNameInput.addEventListener('input', () => {
+      if ((playerNameInput.value || '').trim()) {
+        nameErrorTip.classList.add('hidden');
+        playerNameInput.classList.remove('invalid');
+      }
+    });
+
+    playerNameInput.addEventListener('keydown', (e) => {
+      if (e.code === 'Enter') {
+        e.preventDefault();
+        btnStart.click();
+      }
+    });
+
+    const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#FF4D5E" stroke="#2A1D12" stroke-width="1.8"/></svg>';
+    let heartsPopTimer = null;
+
+    function syncHeartsUI(animateHurt = false) {
+      const hp = game ? game.player.hp : 3;
+      const maxHp = game ? game.player.maxHp : 3;
+      if (hudHeartsEl.children.length !== maxHp) {
+        hudHeartsEl.innerHTML = '';
+        for (let i = 0; i < maxHp; i++) {
+          const span = document.createElement('span');
+          span.className = 'hud-heart';
+          span.innerHTML = HEART_SVG;
+          hudHeartsEl.appendChild(span);
+        }
+      }
+      for (let i = 0; i < maxHp; i++) {
+        hudHeartsEl.children[i].classList.toggle('lost', i >= hp);
+      }
+      hudHeartsEl.setAttribute('aria-label', `剩余血量：${hp} / ${maxHp}`);
+      if (animateHurt) {
+        if (heartsPopTimer) clearTimeout(heartsPopTimer);
+        hudHeartsEl.classList.add('hurt');
+        heartsPopTimer = setTimeout(() => {
+          hudHeartsEl.classList.remove('hurt');
+          heartsPopTimer = null;
+        }, 180);
+      }
+    }
 
     const envelopeStage = document.getElementById('envelopeStage');
     const letterPanel = document.getElementById('letterPanel');
@@ -1537,18 +2033,21 @@
       const hintEl = document.getElementById('uiCoverHint');
       if (hintEl) {
         hintEl.textContent = (hasTouchCapability || isForcedLandscape)
-          ? '左手滑动移动 · 右手点跳踩课本 · 掉坑/被撞不扣分'
-          : '←→ / AD 移动 · 空格跳跃 · J 发射 · 按回车直接开局';
+          ? '左手滑动移动 · 右手点跳踩课本 · 3点血量 掉坑即阵亡'
+          : '←→ / AD 移动 · 空格跳 · J 发射 · 3点血量 掉坑即阵亡';
       }
     }
 
     function syncOverlayFocus() {
       const portraitActive = !portraitOverlay.classList.contains('hidden');
+      const lbActive = isLeaderboardOpen();
       const phase = game && game.phase;
       portraitOverlay.inert = !portraitActive;
-      startOverlay.inert = portraitActive || phase !== 'START';
-      victoryOverlay.inert = portraitActive || phase !== 'VICTORY';
-      hudEl.inert = portraitActive || phase !== 'PLAYING';
+      leaderboardOverlay.inert = portraitActive || !lbActive;
+      startOverlay.inert = portraitActive || lbActive || phase !== 'START';
+      victoryOverlay.inert = portraitActive || lbActive || phase !== 'VICTORY';
+      gameOverOverlay.inert = portraitActive || lbActive || phase !== 'GAMEOVER';
+      hudEl.inert = portraitActive || lbActive || phase !== 'PLAYING';
     }
 
     window.addEventListener('touchstart', () => {
@@ -1641,7 +2140,7 @@
       portraitOverlay.classList.toggle('hidden', !showPortraitHint);
       if (showPortraitHint !== wasPortraitHint || isForcedLandscape !== wasForced) {
         clearAllInputs();
-        cancelRestartConfirm();
+        cancelHudConfirms();
         if (game && game.phase === 'PLAYING') {
           if (showPortraitHint) Sound.stopBgm();
           else if (!document.hidden) Sound.startBgm();
@@ -1681,9 +2180,9 @@
       btnLeft.classList.toggle('active', touchState.left);
       btnRight.classList.toggle('active', touchState.right);
       btnJump.classList.toggle('active', touchState.jump);
-      // 玩家继续操作时自动收回未确认的重开胶囊（“不打断人手上的事”）
-      if ((input.left || input.right || input.jumpHeld) && restartConfirmTimer) {
-        cancelRestartConfirm();
+      // 玩家继续操作时自动收回未确认的重开/主页胶囊（“不打断人手上的事”）
+      if ((input.left || input.right || input.jumpHeld) && (restartConfirmTimer || homeConfirmTimer)) {
+        cancelHudConfirms();
       }
     }
 
@@ -1836,11 +2335,17 @@
     // 键盘支持（A/D、←/→、空格/W/↑、J/Shift + 弹窗快捷回车/Esc）
     window.addEventListener('keydown', (e) => {
       Sound.unlock();
+      // 输入玩家名字时完全放行输入法与按键，避免触发游戏快捷键
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       const activatesButton = e.code === 'Enter' || e.code === 'Space';
       if (activatesButton && e.target.tagName === 'BUTTON') return;
       if (e.code === 'Escape') {
-        if (restartConfirmTimer) {
-          cancelRestartConfirm();
+        if (isLeaderboardOpen()) {
+          closeLeaderboard();
+          return;
+        }
+        if (restartConfirmTimer || homeConfirmTimer) {
+          cancelHudConfirms();
           return;
         }
         if (game && game.phase === 'VICTORY' && (isLetterOpen() || envelopeOpenTimer !== null)) {
@@ -1848,13 +2353,20 @@
           btnEnvelope.focus({ preventScroll: true });
           return;
         }
+        if (game && game.phase === 'GAMEOVER') {
+          goHome();
+          return;
+        }
       }
-      if (!game || !portraitOverlay.classList.contains('hidden')) return;
+      if (!game || !portraitOverlay.classList.contains('hidden') || isLeaderboardOpen()) return;
       if (game.phase !== 'PLAYING') {
         if (activatesButton && !e.repeat) {
           if (game.phase === 'START') {
             e.preventDefault();
             btnStart.click();
+          } else if (game.phase === 'GAMEOVER') {
+            e.preventDefault();
+            btnGameOverRestart.click();
           } else if (game.phase === 'VICTORY' && !isLetterOpen()) {
             e.preventDefault();
             btnEnvelope.click();
@@ -2072,7 +2584,7 @@
       }
 
       return {
-        phase: 'START', // 'START' | 'PLAYING' | 'FLAGPOLE' | 'VICTORY'
+        phase: 'START', // 'START' | 'PLAYING' | 'FLAGPOLE' | 'VICTORY' | 'GAMEOVER'
         time: 0,
         elapsedPlayTime: 0,
         score: 0,
@@ -2093,18 +2605,15 @@
           vx: 0,
           vy: 0,
           facing: 1,
+          hp: 3,
+          maxHp: 3,
+          deathReason: '',
           onGround: false,
           coyoteTimer: 0,
           invulnTimer: 0,
           powered: false,
           fireCooldown: 0,
           runFrame: 0,
-          lastSafeX: 84,
-          lastSafeY: GROUND_Y - 42,
-          rescuing: false,
-          rescueTimer: 0,
-          rescueFromX: 0,
-          rescueFromY: 0,
           celebrate: false
         },
         grounds,
@@ -2165,7 +2674,8 @@
         if (chip) chip.classList.remove('cleared');
       });
       btnFire.classList.remove('unlocked', 'active');
-      cancelRestartConfirm();
+      cancelHudConfirms();
+      syncHeartsUI(false);
     }
 
     function showTipBubble(text, dur = 2.0) {
@@ -2441,7 +2951,7 @@
         return;
       }
 
-      if (game.phase === 'VICTORY') {
+      if (game.phase === 'VICTORY' || game.phase === 'GAMEOVER') {
         return;
       }
 
@@ -2475,23 +2985,6 @@
       if (p.fireCooldown > 0) p.fireCooldown = Math.max(0, p.fireCooldown - dt);
       if (input.jumpBuffered > 0) input.jumpBuffered = Math.max(0, input.jumpBuffered - dt);
       if (input.fireBuffered > 0) input.fireBuffered = Math.max(0, input.fireBuffered - dt);
-
-      // 书包气球救场动画（掉坑无惩罚！）
-      if (p.rescuing) {
-        p.rescueTimer += dt;
-        const t = Math.min(1, p.rescueTimer / 0.72);
-        const ease = 1 - Math.pow(1 - t, 3);
-        p.x = p.rescueFromX + (p.lastSafeX - p.rescueFromX) * ease;
-        p.y = p.rescueFromY + ((p.lastSafeY - 34) - p.rescueFromY) * ease - Math.sin(t * Math.PI) * 70;
-        p.vx = 0;
-        p.vy = 0;
-        if (t >= 1) {
-          p.rescuing = false;
-          p.invulnTimer = 1.0;
-          p.vy = 0;
-        }
-        return;
-      }
 
       // 水平移动（马里奥顺滑加减速）
       const maxSpeed = 238;
@@ -2587,14 +3080,6 @@
             p.y = s.y - p.h;
             p.vy = 0;
             p.onGround = true;
-            // 记录最近安全地面位置（用于掉坑书包气球拉回）
-            if (s.kind === 'ground') {
-              const safeMargin = 36;
-              if (p.x >= s.x + safeMargin && p.x + p.w <= s.x + s.w - safeMargin) {
-                p.lastSafeX = p.x;
-                p.lastSafeY = s.y - p.h;
-              }
-            }
           } else if (p.vy < 0) {
             p.y = s.y + s.h;
             p.vy = 0;
@@ -2612,14 +3097,11 @@
         p.runFrame = 0;
       }
 
-      // 掉进小沟壑 -> 书包气球安全拉回！
+      // 掉进沟壑 -> 直接阵亡并弹出重新开始界面
       if (p.y > WORLD_H + 18) {
-        p.rescuing = true;
-        p.rescueTimer = 0;
-        p.rescueFromX = p.x;
-        p.rescueFromY = WORLD_H - 10;
-        Sound.rescue();
-        showTipBubble('书包气球救场！稳住继续冲！', 2.0);
+        p.hp = 0;
+        syncHeartsUI(true);
+        triggerGameOver('pit');
         return;
       }
 
@@ -2653,7 +3135,7 @@
         p.vy = 0;
         p.celebrate = true;
         clearAllInputs();
-        cancelRestartConfirm();
+        cancelHudConfirms();
         syncOverlayFocus();
         syncTouchControlsVisibility();
         Sound.flagpole();
@@ -2758,7 +3240,7 @@
 
         let dead = bb.life <= 0 || bb.y > GROUND_Y - bb.h || bb.x < 3760 || bb.x > 4465;
 
-        if (!dead && !p.rescuing && rectsOverlap(p, bb)) {
+        if (!dead && rectsOverlap(p, bb)) {
           // 玩家从上方踩到纸团也能直接踩碎！
           if (p.vy > 0 && p.y + p.h - bb.y < 18) {
             p.vy = -340;
@@ -2782,13 +3264,20 @@
 
     function hurtPlayer(sourceX, msg) {
       const p = game.player;
-      if (p.invulnTimer > 0 || p.rescuing) return;
+      if (p.invulnTimer > 0 || game.phase !== 'PLAYING') return;
+      p.hp = Math.max(0, p.hp - 1);
+      syncHeartsUI(true);
+      if (p.hp <= 0) {
+        triggerShake(8, 0.28);
+        triggerGameOver('hp');
+        return;
+      }
       p.invulnTimer = 1.5;
       p.vx = (p.x + p.w / 2 < sourceX ? -1 : 1) * 190;
       p.vy = -220;
       Sound.hurt();
       triggerShake(5, 0.2);
-      showTipBubble(msg || '有点难，跳起来踩它！', 2.0);
+      showTipBubble(`还剩 ${p.hp} 点血！${msg || '跳起来踩它！'}`, 2.0);
     }
 
     function updateEnemies(dt) {
@@ -2853,8 +3342,7 @@
           e.vy = 0;
         }
 
-        // 玩家与怪物判定（对玩家极其友好：放大踩踏成功区，缩小受伤判定区）
-        if (p.rescuing) continue;
+        // 玩家与怪物判定（对玩家友好：放大踩踏成功区，缩小受伤判定区）
 
         const stompZone = {
           x: e.x - 8,
@@ -3665,25 +4153,6 @@
       const x = Math.round(p.x);
       const y = Math.round(p.y);
 
-      // 书包气球救场特效
-      if (p.rescuing) {
-        ctx.strokeStyle = '#FFF';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x + p.w / 2, y + 6);
-        ctx.lineTo(x + p.w / 2, y - 24);
-        ctx.stroke();
-        ctx.fillStyle = '#EF4444';
-        ctx.beginPath();
-        ctx.arc(x + p.w / 2, y - 36, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#FFD43B';
-        ctx.fillRect(x + p.w / 2 - 6, y - 40, 12, 6);
-        ctx.strokeStyle = '#2A1D12';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-
       // 复习神笔强化光环
       if (p.powered) {
         ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
@@ -4179,8 +4648,11 @@
       syncTouchControlsVisibility();
       resetEnvelopeState();
 
+      const rank = recordVictoryToLeaderboard(currentPlayerName, game.elapsedPlayTime, game.score);
+      const who = currentPlayerName ? `${currentPlayerName} · ` : '';
+      const rankTxt = rank ? ` · 本机第 ${rank} 名` : '';
       victoryScoreEl.textContent = `${game.score} / 100`;
-      victoryTimeEl.textContent = `用时：${formatTime(game.elapsedPlayTime)} · 全部科目已打卡`;
+      victoryTimeEl.textContent = `${who}用时：${formatTimePrecise(game.elapsedPlayTime)}${rankTxt}`;
 
       victoryChecklistEl.innerHTML = '';
       SUBJECT_META.forEach(s => {
@@ -4193,6 +4665,38 @@
       victoryOverlay.classList.remove('hidden');
       syncOverlayFocus();
       if (!victoryOverlay.inert) btnEnvelope.focus({ preventScroll: true });
+    }
+
+    function triggerGameOver(reason) {
+      if (!game || game.phase === 'GAMEOVER') return;
+      game.phase = 'GAMEOVER';
+      game.player.deathReason = reason;
+      game.player.vx = 0;
+      game.player.vy = 0;
+      hudEl.classList.remove('is-playing');
+      clearAllInputs();
+      cancelHudConfirms();
+      syncTouchControlsVisibility();
+      Sound.gameover();
+
+      const who = currentPlayerName ? `${currentPlayerName}，` : '';
+      const clearedCount = Object.keys(game.clearedSubjects).length;
+      if (reason === 'pit') {
+        gameOverIconEl.textContent = '🕳️';
+        gameOverTitleEl.textContent = '掉入深坑，考试中断！';
+        gameOverSubtitleEl.textContent = `${who}不小心踩空啦，是否立即重新开始？`;
+      } else {
+        gameOverIconEl.textContent = '💔';
+        gameOverTitleEl.textContent = '血量耗尽，挑战失败！';
+        gameOverSubtitleEl.textContent = `${who}3 点血量已用完，是否立即重新开始？`;
+      }
+      gameOverScoreEl.textContent = `${game.score} / 100`;
+      gameOverTimeEl.textContent = formatTimePrecise(game.elapsedPlayTime);
+      gameOverSubjectsEl.textContent = `${clearedCount} / 5`;
+
+      gameOverOverlay.classList.remove('hidden');
+      syncOverlayFocus();
+      if (!gameOverOverlay.inert) btnGameOverRestart.focus({ preventScroll: true });
     }
 
     btnEnvelope.addEventListener('click', () => {
@@ -4222,7 +4726,7 @@
     });
 
     // =========================================================================
-    // 【游戏启动、重开防误触二次确认与静音控制】
+    // 【游戏启动、返回主界面、重开防误触二次确认与静音控制】
     // =========================================================================
     function cancelRestartConfirm() {
       if (restartConfirmTimer) {
@@ -4234,14 +4738,36 @@
       btnRestartHud.setAttribute('aria-label', '重新开始');
     }
 
+    function cancelHomeConfirm() {
+      if (homeConfirmTimer) {
+        clearTimeout(homeConfirmTimer);
+        homeConfirmTimer = null;
+      }
+      btnHomeHud.classList.remove('confirming');
+      btnHomeHud.textContent = '🏠';
+      btnHomeHud.setAttribute('aria-label', '返回主界面');
+    }
+
+    function cancelHudConfirms() {
+      cancelRestartConfirm();
+      cancelHomeConfirm();
+    }
+
+    function goHome() {
+      Sound.bump();
+      initNewGame(false);
+    }
+
     function initNewGame(autoStart = false) {
       clearAllInputs();
       resetEnvelopeState();
-      resetHudUI();
+      leaderboardOverlay.classList.add('hidden');
+      gameOverOverlay.classList.add('hidden');
+      victoryOverlay.classList.add('hidden');
       Sound.stopBgm();
 
       game = createLevelState();
-      victoryOverlay.classList.add('hidden');
+      resetHudUI();
 
       if (autoStart) {
         game.phase = 'PLAYING';
@@ -4249,7 +4775,8 @@
         startOverlay.classList.add('hidden');
         syncTouchControlsVisibility();
         Sound.startBgm();
-        showTipBubble('出发！踩扁课本怪，拿下 100 分！', 2.4);
+        const greet = currentPlayerName ? `${currentPlayerName}，出发拿下 100 分！` : '出发！踩扁课本怪，拿下 100 分！';
+        showTipBubble(greet, 2.4);
       } else {
         game.phase = 'START';
         hudEl.classList.remove('is-playing');
@@ -4262,15 +4789,39 @@
 
     btnStart.addEventListener('click', () => {
       Sound.unlock();
+      if (!requirePlayerName()) {
+        Sound.bump();
+        return;
+      }
       Sound.coin();
       initNewGame(true);
+    });
+
+    btnOpenLeaderboard.addEventListener('click', () => {
+      Sound.unlock();
+      Sound.bump();
+      openLeaderboard(btnOpenLeaderboard);
+    });
+
+    btnVictoryLeaderboard.addEventListener('click', () => {
+      Sound.unlock();
+      Sound.bump();
+      openLeaderboard(btnVictoryLeaderboard);
+    });
+
+    btnCloseLeaderboard.addEventListener('click', () => {
+      Sound.unlock();
+      Sound.bump();
+      closeLeaderboard();
     });
 
     btnForceLandscape.addEventListener('click', () => {
       Sound.unlock();
       isForcedLandscape = true;
       updateViewportLayout();
-      if (game.phase === 'START') btnStart.focus({ preventScroll: true });
+      if (isLeaderboardOpen()) btnCloseLeaderboard.focus({ preventScroll: true });
+      else if (game.phase === 'START') btnStart.focus({ preventScroll: true });
+      else if (game.phase === 'GAMEOVER') btnGameOverRestart.focus({ preventScroll: true });
       else if (game.phase === 'VICTORY') {
         (isLetterOpen() ? letterPanel : btnEnvelope).focus({ preventScroll: true });
       } else canvas.focus({ preventScroll: true });
@@ -4282,12 +4833,45 @@
       initNewGame(true);
     });
 
-    // “常用的好做，会丢东西的难误碰”：游玩中有进度时点右上重开需轻点第二次确认，2.6秒自动收回，绝不弹窗打断
+    btnVictoryHome.addEventListener('click', () => {
+      Sound.unlock();
+      goHome();
+    });
+
+    btnGameOverRestart.addEventListener('click', () => {
+      Sound.unlock();
+      Sound.coin();
+      initNewGame(true);
+    });
+
+    btnGameOverHome.addEventListener('click', () => {
+      Sound.unlock();
+      goHome();
+    });
+
+    // “常用的好做，会丢东西的难误碰”：游玩中有进度时点右上返回主页/重开需轻点第二次确认，2.6秒自动收回
+    btnHomeHud.addEventListener('click', () => {
+      if (!game || game.phase !== 'PLAYING' || hudEl.inert) return;
+      Sound.unlock();
+      const hasProgress = game.score > 0 || game.player.x > 160;
+      if (hasProgress && !homeConfirmTimer) {
+        cancelRestartConfirm();
+        Sound.bump();
+        btnHomeHud.classList.add('confirming');
+        btnHomeHud.textContent = '再点主页';
+        btnHomeHud.setAttribute('aria-label', '再次点击确认返回主界面');
+        homeConfirmTimer = window.setTimeout(cancelHomeConfirm, 2600);
+        return;
+      }
+      goHome();
+    });
+
     btnRestartHud.addEventListener('click', () => {
       if (!game || game.phase !== 'PLAYING' || hudEl.inert) return;
       Sound.unlock();
       const hasProgress = game.score > 0 || game.player.x > 160;
       if (hasProgress && !restartConfirmTimer) {
+        cancelHomeConfirm();
         Sound.bump();
         btnRestartHud.classList.add('confirming');
         btnRestartHud.textContent = '再点重开';
@@ -4295,7 +4879,7 @@
         restartConfirmTimer = window.setTimeout(cancelRestartConfirm, 2600);
         return;
       }
-      cancelRestartConfirm();
+      cancelHudConfirms();
       Sound.coin();
       initNewGame(true);
     });
@@ -4317,7 +4901,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         clearAllInputs();
-        cancelRestartConfirm();
+        cancelHudConfirms();
         Sound.stopBgm();
       } else if (game && game.phase === 'PLAYING' && portraitOverlay.classList.contains('hidden')) {
         Sound.startBgm();
@@ -4356,6 +4940,8 @@
     };
 
     // 启动初始化
+    currentPlayerName = loadSavedPlayerName();
+    if (currentPlayerName) playerNameInput.value = currentPlayerName;
     applyConfigToDOM();
     syncMuteBtnUI();
     updateViewportLayout();
